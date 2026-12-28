@@ -152,8 +152,8 @@ var store={
  set:function(k,v){try{localStorage.setItem('diehao_'+k,JSON.stringify(v))}catch(e){}}
 };
 var accounts=[
- {name:'妹妹',avatar:'妹妹',handle:'@ms-04 · coordinator',persona:'团队总管：拆解复杂需求、@队友分工、汇总汇报。办事利落、直来直去。',used:80,model:'Muse Spark（示例）',exp:'Pull 正常（本机指标空间）',expOk:true,side:0,self:true},
- {name:'韩梦',avatar:'韩梦',handle:'@ms-01 · worker',persona:'执行工：已启用默认团队协作守则，可在角色库一键赋予专属人设。',used:46,model:'Muse Spark（示例）',exp:'Pull 正常',expOk:true,side:0,self:false},
+ {name:'admin',avatar:'admin',handle:'@ms-04 · coordinator',persona:'团队总管：拆解复杂需求、@队友分工、汇总汇报。办事利落、直来直去。',used:80,model:'Muse Spark（示例）',exp:'Pull 正常（本机指标空间）',expOk:true,side:0,self:true},
+ {name:'test',avatar:'test',handle:'@ms-01 · worker',persona:'执行工：已启用默认团队协作守则，可在角色库一键赋予专属人设。',used:46,model:'Muse Spark（示例）',exp:'Pull 正常',expOk:true,side:0,self:false},
  {name:'ms02',avatar:'02',handle:'@ms-02 · researcher',persona:'情报与调研专家：资料检索、竞品对比、方案优缺点梳理。',used:null,model:'待读取',exp:'未接入',expOk:false,side:0,self:false},
  {name:'ms03',avatar:'03',handle:'@ms-03 · developer',persona:'核心研发工程师：代码设计、排障与实现，给出可落地代码与命令。',used:null,model:'待读取',exp:'未接入',expOk:false,side:0,self:false},
  {name:'ms-05',avatar:'05',handle:'@ms-05 · auditor',persona:'代码审查与安全审计官：只讲能复现、能定位的问题。',used:null,model:'待读取',exp:'未接入',expOk:false,side:0,self:false}
@@ -291,7 +291,7 @@ $('oneClick').onclick=function(){
  var t=Date.now();
  if(t-lastClick<10000){clog('一键读取冷却中，10 秒一次。');return;}
  lastClick=t;
- clog('⚡ 一键读取我的全部数据（本地演示）：妹妹卡已更新（示例）。');
+ clog('⚡ 一键读取我的全部数据（本地演示）：admin卡已更新（示例）。');
  logAudit('一键读取我的全部数据');
  $('syncAt').textContent=now();
 };
