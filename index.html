@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Muse 叠号管理（单文件版）</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#0d1117;color:#e6edf3;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;padding:16px;position:relative;overflow-x:hidden}
+body::before{content:"PS：韩梦  PS：韩梦  PS：韩梦  PS：韩梦  PS：韩梦  PS：韩梦  PS：韩梦  PS：韩梦  PS：韩梦  PS：韩梦  PS：韩梦  PS：韩梦";position:fixed;inset:-20%;font-size:28px;color:rgba(255,255,255,.035);transform:rotate(-24deg);line-height:3.2;pointer-events:none;z-index:0;word-spacing:60px}
+.wrap{max-width:1180px;margin:0 auto;position:relative;z-index:1}
+h1{font-size:26px}.sub{color:#8b949e;font-size:13px;margin:4px 0 14px}
+section{background:#161b22;border:1px solid #30363d;border-radius:14px;padding:16px;margin-bottom:14px}
+h2{font-size:17px;margin-bottom:10px}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.dot{width:9px;height:9px;border-radius:50%;background:#3fb950;display:inline-block}
+button{background:#21262d;color:#e6edf3;border:1px solid #30363d;border-radius:10px;padding:8px 14px;cursor:pointer;font-size:14px}
+button:hover{border-color:#3fb950}
+button.primary{background:#238636;border-color:#238636;color:#fff;font-weight:600}
+button.on{background:#238636;color:#fff}
+input,select{background:#0d1117;color:#e6edf3;border:1px solid #30363d;border-radius:8px;padding:8px 10px;font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:14px}
+.card{background:#161b22;border:1px solid #30363d;border-radius:14px;padding:16px}
+.avatar{width:46px;height:46px;border-radius:12px;background:#f5eeda;color:#333;display:flex;align-items:center;justify-content:center;font-weight:700;position:relative;flex:none}
+.avatar i{position:absolute;right:-3px;bottom:-3px;width:12px;height:12px;border-radius:50%;background:#3fb950;border:2px solid #161b22}
+.head{display:flex;gap:12px;align-items:center}
+.name{font-size:18px;font-weight:700}.handle{color:#8b949e;font-size:13px}
+.online{margin-left:auto;color:#3fb950;font-size:13px}
+.persona{color:#c9d1d9;font-size:14px;margin:10px 0;line-height:1.55}
+.meta{color:#8b949e;font-size:13px;margin-bottom:8px}
+.quota{display:flex;align-items:center;gap:10px;margin:10px 0}
+.track{flex:1;height:10px;background:#21262d;border-radius:6px;overflow:hidden}
+.fill{height:100%;background:#3fb950;border-radius:6px}
+.fill.warn{background:#d29922}.fill.bad{background:#f85149}
+.exp{border:1px solid #30363d;border-radius:10px;padding:10px;font-size:13px;color:#8b949e;margin:10px 0;line-height:1.7}
+.exp b{color:#e6edf3}.ok{color:#3fb950}.warn{color:#d29922}
+.btns{display:flex;gap:8px}.btns button{flex:1}
+.flow{display:flex;flex-wrap:wrap;gap:8px;align-items:stretch}
+.node{flex:1;min-width:130px;border:1px solid #238636;border-radius:12px;padding:12px;text-align:center;background:#0d1117}
+.node small{display:block;color:#8b949e;margin-top:4px}
+.arrow{align-self:center;color:#3fb950}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{border-bottom:1px solid #30363d;padding:8px;text-align:left;white-space:nowrap}
+.tblwrap{overflow-x:auto}
+.log{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;background:#0d1117;border:1px solid #30363d;border-radius:10px;padding:12px;max-height:300px;overflow:auto;line-height:1.8;white-space:pre-wrap;word-break:break-all}
+.chip{display:inline-block;border:1px solid #30363d;border-radius:999px;padding:3px 10px;margin:3px;font-size:13px}
+.chip.off{opacity:.4;text-decoration:line-through}
+#notice{position:fixed;inset:0;background:rgba(0,0,0,.65);backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;z-index:9}
+#notice .box{background:#161b22;border:1px solid #30363d;border-radius:16px;padding:26px;max-width:420px;margin:16px;text-align:center;line-height:1.8}
+footer{text-align:center;color:#8b949e;font-size:13px;padding:10px}
+.res{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
+.res .r{background:#0d1117;border:1px solid #30363d;border-radius:12px;padding:14px}
+.res .big{font-size:26px;font-weight:700;margin:6px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Muse 叠号管理</h1>
+<p class="sub">单文件独立版 · 双击就能用 · 数据存本机浏览器 · 页面数字为示例</p>
+
+<section>
+<h2>同步中与自动抓取</h2>
+<div class="bar">
+<span><span class="dot"></span> 同步中 · 上次同步 <span id="syncAt">--</span></span>
+<span>自动抓取
+<button class="iv on" data-v="5">5 秒</button><button class="iv" data-v="10">10 秒</button><button class="iv" data-v="30">30 秒</button><button class="iv" data-v="60">1 分钟</button>
+下次抓取 <span id="count">5</span> 秒</span>
+<button class="primary" id="oneClick">⚡ 一键读取我的全部数据</button>
+</div>
+<div id="expSummary" style="margin-top:10px;font-size:13px;color:#8b949e;line-height:1.9"></div>
+</section>
+
+<section>
+<h2>🧭 怎么运作</h2>
+<p style="color:#8b949e;font-size:13px;margin-bottom:8px">数据</p>
+<div class="flow">
+<div class="node">📡 Exporter<small id="expOnline">2 家在线</small></div><div class="arrow">→</div>
+<div class="node">⚡ 一键读取<small>只读自己</small></div><div class="arrow">→</div>
+<div class="node">🧾 填卡汇总<small>消耗 · 上下文 · VM</small></div><div class="arrow">→</div>
+<div class="node">👥 总览<small>自动刷新</small></div>
+</div>
+<p style="color:#8b949e;font-size:13px;margin:14px 0 8px">命令（危险命令先审批）</p>
+<div class="flow">
+<div class="node">⌨️ 下命令<small>需令牌</small></div><div class="arrow">→</div>
+<div class="node">🛡️ 危险判断<small>删文件/关机…</small></div><div class="arrow">→</div>
+<div class="node" id="approveNode">🔐 提权审批<small>主人批准</small></div><div class="arrow">→</div>
+<div class="node">▶️ 执行<small>对方 Muse</small></div><div class="arrow">→</div>
+<div class="node">↩️ 回填<small>输出 · 退出码</small></div><div class="arrow">→</div>
+<div class="node">📜 审计<small>全员可见</small></div>
+</div>
+<p style="color:#8b949e;font-size:13px;margin-top:10px">危险命令主人批准才执行，全程记审计。</p>
+</section>
+
+<div class="grid" id="cards"></div>
+
+<section style="margin-top:14px">
+<h2>额度算力统计表（示例）</h2>
+<div class="tblwrap"><table id="quotaTable"></table></div>
+<p style="color:#8b949e;font-size:13px;margin-top:8px">升级会员：付费版含更强模型 Muse Wonder，额度更高；每人升自己的号，不能代升、不能合并。入口 https://muse.ai/subscriptions ，价格以订阅页为准。</p>
+</section>
+
+<section>
+<h2>🖥 VM 控制台（命令与脚本 · 服务搭建 · 令牌管理）</h2>
+<div class="res" id="resCards"></div>
+<div class="bar" style="margin:14px 0">
+<label>服务器 <select id="serverSel"></select></label>
+<label>共享模式 <select id="shareSel"><option>不共享</option><option selected>共享只读</option><option>可读可写</option></select></label>
+<button id="genToken">生成控制台令牌</button><span id="tokenOut" style="font-size:13px;color:#d29922"></span>
+</div>
+<div class="bar">
+<input id="cmd" style="flex:1;min-width:220px" placeholder="输入命令，如 uptime（危险命令进提权审批，黑名单直接拒绝）">
+<button class="primary" id="runCmd">发送</button>
+</div>
+<div style="margin:10px 0">
+脚本：<button class="script">看资源快照</button> <button class="script">查端口占用</button> <button class="script">查 Hermes 状态</button> <button class="script">磁盘占用 Top</button>
+</div>
+<div style="margin:10px 0;font-size:14px">服务搭建：
+<button class="tpl">python-static 静态站</button> <button class="tpl">node-service</button> <button class="tpl">cron-job 定时任务</button> <button class="tpl">systemd-service</button>
+</div>
+<div class="log" id="consoleLog"></div>
+</section>
+
+<section>
+<h2>📜 审计（日志 · 提权审批 · 不可执行黑名单 · 日志清理）</h2>
+<div id="pending"></div>
+<h3 style="margin:14px 0 8px;font-size:15px">不可执行命令黑名单（命中直接拒绝，不可批准）</h3>
+<div id="blacklist"></div>
+<div class="bar" style="margin:10px 0">
+<input id="newBlock" placeholder="自定义，如 rm -rf */" style="flex:1;min-width:200px">
+<button id="addBlock">添加</button>
+</div>
+<div class="bar" style="margin:10px 0">
+<button id="clear7">清理 7 天前日志</button>
+<button id="clearAll">全部清理</button>
+</div>
+<div class="log" id="auditLog"></div>
+</section>
+
+<footer>PS：韩梦 · 本工具仅供个人学习交流，禁止商用，后果自负</footer>
+</div>
+
+<div id="notice"><div class="box">
+<h2>使用须知</h2>
+<p>本工具由韩梦制作，仅供个人学习交流使用，禁止任何商业用途。使用本工具产生的任何后果由使用者自行承担，与作者无关。继续使用即视为同意。</p>
+<button class="primary" id="noticeBtn" disabled style="margin-top:14px">我知道了（5）</button>
+</div></div>
+
+<script>
+var $=function(id){return document.getElementById(id)};
+var store={
+ get:function(k,d){try{var v=localStorage.getItem('diehao_'+k);return v?JSON.parse(v):d}catch(e){return d}},
+ set:function(k,v){try{localStorage.setItem('diehao_'+k,JSON.stringify(v))}catch(e){}}
+};
+var accounts=[
+ {name:'妹妹',avatar:'妹妹',handle:'@ms-04 · coordinator',persona:'团队总管：拆解复杂需求、@队友分工、汇总汇报。办事利落、直来直去。',used:80,model:'Muse Spark（示例）',exp:'Pull 正常（本机指标空间）',expOk:true,side:24,self:true},
+ {name:'韩梦',avatar:'韩梦',handle:'@ms-01 · worker',persona:'执行工：已启用默认团队协作守则，可在角色库一键赋予专属人设。',used:46,model:'Muse Spark（示例）',exp:'Pull 正常',expOk:true,side:0,self:false},
+ {name:'ms02',avatar:'02',handle:'@ms-02 · researcher',persona:'情报与调研专家：资料检索、竞品对比、方案优缺点梳理。',used:null,model:'待读取',exp:'未接入',expOk:false,side:0,self:false},
+ {name:'ms03',avatar:'03',handle:'@ms-03 · developer',persona:'核心研发工程师：代码设计、排障与实现，给出可落地代码与命令。',used:null,model:'待读取',exp:'未接入',expOk:false,side:0,self:false},
+ {name:'ms-05',avatar:'05',handle:'@ms-05 · auditor',persona:'代码审查与安全审计官：只讲能复现、能定位的问题。',used:null,model:'待读取',exp:'未接入',expOk:false,side:0,self:false}
+];
+var audit=store.get('audit',[]);
+var pending=store.get('pending',[]);
+var blacklist=store.get('blacklist',[
+ {p:'rm -rf */',on:true},{p:'rm -rf /',on:true},{p:'mkfs',on:true},{p:'shutdown',on:true},
+ {p:'reboot',on:true},{p:'dd if=',on:true},{p:':(){ :|:& };:',on:true}
+]);
+function now(){return new Date().toLocaleString('zh-CN',{hour12:false})}
+function logAudit(msg){audit.unshift({t:Date.now(),msg:msg});store.set('audit',audit);renderAudit()}
+function clog(msg){var el=$('consoleLog');el.textContent+='['+now()+'] '+msg+'\n';el.scrollTop=el.scrollHeight}
+function renderCards(){
+ $('cards').innerHTML=accounts.map(function(a){
+  var cls=a.used===null?'':(a.used>=95?'bad':a.used>=80?'warn':'');
+  var side=a.self
+    ?'<div class="exp"><b>💬 私人旁聊（'+a.side+' 条）</b><br>标题完整显示，仅本人可见（示例）</div>'
+    :'<div class="exp">💬 私人旁聊 · 仅本人可见</div>';
+  return '<div class="card"><div class="head"><div class="avatar">'+a.avatar+'<i></i></div>'
+   +'<div><div class="name">'+a.name+'</div><div class="handle">'+a.handle+'</div></div>'
+   +'<div class="online">● 空闲在线</div></div>'
+   +'<p class="persona">'+a.persona+'</p>'
+   +'<div class="meta">Meta 直连 · YOLO · 默认网络</div>'
+   +'<div class="quota"><span>⚡ 额度</span><div class="track"><div class="fill '+cls+'" style="width:'+(a.used||0)+'%"></div></div>'
+   +'<b>'+(a.used===null?'—':'已用 '+a.used+'%')+'</b><span style="color:#8b949e">详情</span></div>'
+   +'<div class="exp"><b>📡 Exporter</b> <span class="'+(a.expOk?'ok':'warn')+'">● '+a.exp+'</span>　配置 ▾<br>'
+   +(a.expOk?'Push 上报 / Pull 抓取自动同步，数据实时更新。':'未配 Pull：认领后由卡主人自己填 https 指标地址。')
+   +'<br>模型：'+a.model+'</div>'
+   +'<div class="btns"><button>个人编辑</button><button>▸ 看 VM</button></div>'
+   +side
+   +'<div class="btns"><button>◎ 能力与模型</button><button>▱ 灵魂/文件</button></div></div>';
+ }).join('');
+ $('expSummary').innerHTML=accounts.map(function(a){
+  return a.name+'：<span class="'+(a.expOk?'ok':'warn')+'">'+a.exp+'</span>';
+ }).join('　·　');
+ $('expOnline').textContent=accounts.filter(function(a){return a.expOk}).length+' 家在线';
+ $('serverSel').innerHTML=accounts.map(function(a){return '<option>'+a.name+'</option>'}).join('');
+}
+function renderQuota(){
+ var rows=accounts.map(function(a){
+  return '<tr><td>'+a.name+'</td><td>免费版（示例）</td><td>'+a.model+'</td><td>'
+   +(a.used===null?'待读取':a.used+'%')+'</td><td>'+(a.used===null?'待读取':(100-a.used)+'%')+'</td>'
+   +'<td>'+(a.used===null?'待读取':'示例')+'</td><td>'+(a.used===null?'待读取':(a.used>=95?'快用完':a.used>=80?'紧张':'够用'))+'</td></tr>';
+ }).join('');
+ $('quotaTable').innerHTML='<tr><th>账号</th><th>套餐</th><th>模型</th><th>周额度已用</th><th>剩余</th><th>额外 token</th><th>算力等级</th></tr>'+rows;
+}
+function renderRes(){
+ var r=[['CPU 占用率','23.5%','运行平稳 · 4 核'],['内存使用率','92%','7.2 / 7.8 GB'],
+        ['网络流量','0.05 GB','累计 · 不限流量'],['硬盘使用率','3%','4.5 / 150 GB']];
+ $('resCards').innerHTML=r.map(function(x){
+  return '<div class="r">'+x[0]+'<div class="big">'+x[1]+'</div><span style="color:#8b949e;font-size:13px">'+x[2]+'（示例）</span></div>';
+ }).join('');
+}
+function renderBlacklist(){
+ $('blacklist').innerHTML=blacklist.map(function(b,i){
+  return '<span class="chip'+(b.on?'':' off')+'"><label><input type="checkbox" data-i="'+i+'" '+(b.on?'checked':'')+'> '+b.p+'</label></span>';
+ }).join('');
+ var boxes=$('blacklist').querySelectorAll('input');
+ for(var i=0;i<boxes.length;i++){boxes[i].onchange=function(){
+  blacklist[+this.dataset.i].on=this.checked;store.set('blacklist',blacklist);
+  logAudit((this.checked?'启用':'停用')+'黑名单：'+blacklist[+this.dataset.i].p);renderBlacklist();
+ }}
+}
+function renderPending(){
+ $('pending').innerHTML=pending.length?pending.map(function(p,i){
+  return '<div class="exp"><b>🔐 待提权审批</b> '+p.server+'：<code>'+p.cmd+'</code> '
+   +'<button data-a="'+i+'">批准</button> <button data-r="'+i+'">拒绝</button></div>';
+ }).join(''):'<p style="color:#8b949e;font-size:14px">暂无待审批的危险命令。</p>';
+ $('approveNode').style.borderColor=pending.length?'#f85149':'#238636';
+ var bs=$('pending').querySelectorAll('button');
+ for(var i=0;i<bs.length;i++){bs[i].onclick=function(){
+  if(this.dataset.a!==undefined){var p=pending.splice(+this.dataset.a,1)[0];
+   clog('主人批准，执行（演示）：'+p.cmd+' → 退出码 0');logAudit('提权批准：'+p.cmd);}
+  else{var q=pending.splice(+this.dataset.r,1)[0];
+   clog('主人拒绝，不执行：'+q.cmd);logAudit('提权拒绝：'+q.cmd);}
+  store.set('pending',pending);renderPending();
+ }}
+}
+function renderAudit(){
+ $('auditLog').textContent=audit.length?audit.map(function(a){
+  return '['+new Date(a.t).toLocaleString('zh-CN',{hour12:false})+'] '+a.msg;
+ }).join('\n'):'暂无审计记录。';
+}
+var DANGER=/\brm\b|shutdown|reboot|mkfs|chmod|chown|\bkill\b|systemctl\s+(stop|disable)|apt(-get)?\s+install/;
+function hitBlacklist(cmd){
+ for(var i=0;i<blacklist.length;i++){
+  if(!blacklist[i].on)continue;
+  var p=blacklist[i].p;
+  if(p.indexOf('*')>=0){
+   var re=new RegExp(p.replace(/[.+?^${}()|[\]\\]/g,'\\$&').replace(/\*/g,'.*'));
+   if(re.test(cmd))return p;
+  }else if(cmd.indexOf(p)>=0)return p;
+ }
+ return null;
+}
+function sendCmd(cmd){
+ cmd=(cmd||'').trim();if(!cmd)return;
+ var server=$('serverSel').value;
+ var hit=hitBlacklist(cmd);
+ if(hit){clog('🚫 命中不可执行名单「'+hit+'」，直接拒绝：'+cmd);logAudit('黑名单拒绝（'+server+'）：'+cmd);return;}
+ if(DANGER.test(cmd)){
+  pending.push({server:server,cmd:cmd});store.set('pending',pending);renderPending();
+  clog('🔐 危险命令进待提权审批：'+cmd);logAudit('提权申请（'+server+'）：'+cmd);return;
+ }
+ clog('▶ '+server+' 执行（演示）：'+cmd+' → 退出码 0');
+ logAudit('执行命令（'+server+'）：'+cmd+'，退出码 0');
+}
+$('runCmd').onclick=function(){sendCmd($('cmd').value);$('cmd').value=''};
+$('cmd').onkeydown=function(e){if(e.key==='Enter')$('runCmd').onclick()};
+var scripts=document.querySelectorAll('.script');
+for(var i=0;i<scripts.length;i++){scripts[i].onclick=function(){$('cmd').value=this.textContent;clog('脚本已填入命令框：'+this.textContent)}}
+var tpls=document.querySelectorAll('.tpl');
+for(var j=0;j<tpls.length;j++){tpls[j].onclick=function(){clog('服务搭建模板（演示）：'+this.textContent+'，命令进队列由目标服务器 Muse 执行');logAudit('服务搭建：'+this.textContent)}}
+$('genToken').onclick=function(){
+ $('tokenOut').textContent='令牌（演示，勿外发）：vm_'+Math.random().toString(36).slice(2,10)+'…';
+ logAudit('生成控制台令牌（'+$('serverSel').value+'）');
+};
+$('addBlock').onclick=function(){
+ var v=$('newBlock').value.trim();if(!v)return;
+ blacklist.push({p:v,on:true});store.set('blacklist',blacklist);$('newBlock').value='';
+ renderBlacklist();logAudit('添加黑名单：'+v);
+};
+$('clear7').onclick=function(){
+ var before=audit.length,cut=Date.now()-7*864e5;
+ audit=audit.filter(function(a){return a.t>=cut});
+ logAudit('清理 7 天前日志，删了 '+(before-audit.length)+' 条');
+};
+$('clearAll').onclick=function(){
+ if(!confirm('全部清理审计日志？'))return;
+ var n=audit.length;audit=[];logAudit('全部清理日志，删了 '+n+' 条');
+};
+var lastClick=0;
+$('oneClick').onclick=function(){
+ var t=Date.now();
+ if(t-lastClick<10000){clog('一键读取冷却中，10 秒一次。');return;}
+ lastClick=t;
+ clog('⚡ 一键读取我的全部数据（本地演示）：妹妹卡已更新（示例）。');
+ logAudit('一键读取我的全部数据');
+ $('syncAt').textContent=now();
+};
+var interval=5,remain=5;
+var ivs=document.querySelectorAll('.iv');
+for(var k=0;k<ivs.length;k++){ivs[k].onclick=function(){
+ interval=+this.dataset.v;remain=interval;
+ for(var m=0;m<ivs.length;m++)ivs[m].classList.remove('on');
+ this.classList.add('on');
+}}
+setInterval(function(){
+ remain--;
+ if(remain<=0){remain=interval;$('syncAt').textContent=now();}
+ $('count').textContent=remain;
+},1000);
+renderCards();renderQuota();renderRes();renderBlacklist();renderPending();renderAudit();
+$('syncAt').textContent=now();
+clog('VM 控制台就绪（单文件演示版，命令不真执行）。');
+if(!store.get('noticeSeen',false)){
+ $('notice').style.display='flex';
+ var s=5,btn=$('noticeBtn');
+ var timer=setInterval(function(){
+  s--;
+  if(s<=0){clearInterval(timer);btn.disabled=false;btn.textContent='我知道了';}
+  else btn.textContent='我知道了（'+s+'）';
+ },1000);
+ btn.onclick=function(){$('notice').style.display='none';store.set('noticeSeen',true)};
+}
+</script>
+</body>
+</html>
