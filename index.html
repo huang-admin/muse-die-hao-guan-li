@@ -152,11 +152,11 @@ var store={
  set:function(k,v){try{localStorage.setItem('diehao_'+k,JSON.stringify(v))}catch(e){}}
 };
 var accounts=[
- {name:'admin',avatar:'admin',handle:'@admin · 示例账号',persona:'示例人设，可自行编辑。',used:null,model:'待读取',exp:'未接入',expOk:false,side:0,self:true},
- {name:'test',avatar:'test',handle:'@test · 示例账号',persona:'示例人设，可自行编辑。',used:null,model:'待读取',exp:'未接入',expOk:false,side:0,self:false},
- {name:'user03',avatar:'03',handle:'@user03 · 示例账号',persona:'示例人设，可自行编辑。',used:null,model:'待读取',exp:'未接入',expOk:false,side:0,self:false},
- {name:'user04',avatar:'04',handle:'@user04 · 示例账号',persona:'示例人设，可自行编辑。',used:null,model:'待读取',exp:'未接入',expOk:false,side:0,self:false},
- {name:'user05',avatar:'05',handle:'@user05 · 示例账号',persona:'示例人设，可自行编辑。',used:null,model:'待读取',exp:'未接入',expOk:false,side:0,self:false}
+ {name:'admin',avatar:'admin',handle:'@admin · 示例账号',persona:'示例人设，可自行编辑。',used:null,model:'待读取',exp:'未接入',expOk:false,self:true},
+ {name:'test',avatar:'test',handle:'@test · 示例账号',persona:'示例人设，可自行编辑。',used:null,model:'待读取',exp:'未接入',expOk:false,self:false},
+ {name:'user03',avatar:'03',handle:'@user03 · 示例账号',persona:'示例人设，可自行编辑。',used:null,model:'待读取',exp:'未接入',expOk:false,self:false},
+ {name:'user04',avatar:'04',handle:'@user04 · 示例账号',persona:'示例人设，可自行编辑。',used:null,model:'待读取',exp:'未接入',expOk:false,self:false},
+ {name:'user05',avatar:'05',handle:'@user05 · 示例账号',persona:'示例人设，可自行编辑。',used:null,model:'待读取',exp:'未接入',expOk:false,self:false}
 ];
 var audit=store.get('audit',[]);
 var pending=store.get('pending',[]);
@@ -170,9 +170,6 @@ function clog(msg){var el=$('consoleLog');el.textContent+='['+now()+'] '+msg+'\n
 function renderCards(){
  $('cards').innerHTML=accounts.map(function(a){
   var cls=a.used===null?'':(a.used>=95?'bad':a.used>=80?'warn':'');
-  var side=a.self
-    ?'<div class="exp"><b>💬 私人旁聊（'+a.side+' 条）</b><br>标题完整显示，仅本人可见（示例）</div>'
-    :'<div class="exp">💬 私人旁聊 · 仅本人可见</div>';
   return '<div class="card"><div class="head"><div class="avatar">'+a.avatar+'<i></i></div>'
    +'<div><div class="name">'+a.name+'</div><div class="handle">'+a.handle+'</div></div>'
    +'<div class="online">● 空闲在线</div></div>'
@@ -184,7 +181,6 @@ function renderCards(){
    +(a.expOk?'Push 上报 / Pull 抓取自动同步，数据实时更新。':'未配 Pull：认领后由卡主人自己填 https 指标地址。')
    +'<br>模型：'+a.model+'</div>'
    +'<div class="btns"><button>个人编辑</button><button>▸ 看 VM</button></div>'
-   +side
    +'<div class="btns"><button>◎ 能力与模型</button><button>▱ 灵魂/文件</button></div></div>';
  }).join('');
  $('expSummary').innerHTML=accounts.map(function(a){
